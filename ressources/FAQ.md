@@ -126,6 +126,73 @@ Cependant :
 * Des règles de correspondances entre les deux standards sont documentées dans [l'annexe A du nouveau standard](https://github.com/cnigfr/Geostandards-risques-ppr/blob/master/standard/Document.md#annexe-a---correspondances-avec-les-standards-covadis-ppr-n-et-t) ;
 * Des bouts de code (SQL) ou benchmark FME, élaborés lors de la conception du nouveau standard sont disponibles sur le [github du GT Risques](https://github.com/cnigfr/Geostandards-Risques/tree/main/ressources/traduction). Ils sont expérimentaux et nécessitent une adaptation pour être réutilisés.
 
-## Erreurs du validateur
+## Utilisation du validateur
 
-A compléter
+### Documentation du validateur
+
+Un documentation pour l'utilisation du validateur PPR mais aussi pour d'autres standards est accessible sur la page du validateur : https://demo-validator.ign.fr/doc/validateur-aide.pdf 
+
+### Messages du validateur
+
+Cette partie présente quelques erreurs ou avertissements classiques levées par le validateur et propose des clefs d'interprétation.
+
+#### Dataset must be in a compressed [.zip] file
+
+![alt text](./images/error-no-zip.png)
+
+Les données doivent être systématiquement transmises au format zip. Même s'il s'agit d'un fichier GeoPackage, celui-ci doit être zippé. Cette erreur est détectée dès le chargement du fichier.
+
+#### Le fichier 'XXX' est mal nommé ou n'est pas prévu dans le standard
+
+![alt text](./images/warn-file-unexpected.png)
+
+Cet avertissement peut intervenir pour différentes raisons :
+
+1. si vous avez tenté une validation d'un fichier GeoPackage (zippé) avec le validateur Shapefile. Vérifiez le paramétrage du validateur lors de l'envoi.
+
+Si c'est le cas, au final, le validateur ne trouvera pas les tables minimales obligatoires et lèvera aussi ce genre d'erreurs :
+
+![alt text](./images/error-file-missing-mandat.png)
+
+Et finira par cette erreur :
+
+![alt text](./images/error-no-spatial-data.png)
+
+NB : si vous faites l'inverse (validation d'un Shapefile avec le validateur GeoPackage), vous aurez un avertissement équivalent : "Le répertoire 'XXX' est mal nommé ou n'est pas prévu dans le standard", suivi d'une erreur finale de ce type :
+
+![alt text](./images/error-gpkg-missing.png)
+
+2. Si vous avez effectivement mal nommé le fichier (en validation Shapefile) ou la table (en validation GeoPackage).
+
+![alt text](./images/warn-file-unexpected-table.png)
+
+Dans ce cas, là ce message sera aussi accompagné d'un autre (erreur ou avertissement selon son caractère obligatoire ou non) signalant l'absence du fichier/table attendu(e) en question.
+
+![alt text](./images/error-file-missing-mandat.png)
+
+#### La valeur renseignée (xx) ne correspond pas à une valeur autorisée (yy,zz, ...)
+
+![alt text](image.png)
+
+Ce message d'erreur est levé lorsqu'une valeur d'attribut ne correspond pas au domaine de valeurs spécifié dans le standard (valeur énumérée). Le nom de l'attribut correspondant est indiqué dans la colonne "Attribut" et l'identifiant de l'objet concerné dans la colonne "ID objet" (celui-ci correspond à son rang dans la table : la valeur du "fid" si on est en GeoPackage).
+
+#### La géométrie de l'objet n'est pas topologiquement correcte. Un contour intérieur (trou) ou extérieur s'auto-intersecte ou intersecte un autre contour du même polygone (RING_SELF_INTERSECTION, SELF_INTERSECTION)
+
+![alt text](./images/error-geometry-invalid.png)
+
+Cela signifie que la géométrie d'un des objets de la couche ne respecte pas les [règles du standard](../standard/Document.md#validité-des-géométries).
+
+Dans l'exemple suivant, il s'agit d'un contour de polygone en papillon :
+
+![alt text](./images/geom-papillon.png)
+
+Dans QGiS l'outil "Vecteur > vérifier les géométries" permet de détecter cette erreur.
+
+![alt text](./images/qgis-verifier-geom.png)
+
+Et l'outil "Réparer les géométries" vous permet de corriger l'erreur.
+
+![alt text](./images/qgis-reparer-geom.png)
+
+![alt text](./images/geom-papillon-ok.png)
+
