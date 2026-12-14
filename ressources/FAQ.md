@@ -126,15 +126,13 @@ Cependant :
 * Des règles de correspondances entre les deux standards sont documentées dans [l'annexe A du nouveau standard](https://github.com/cnigfr/Geostandards-risques-ppr/blob/master/standard/Document.md#annexe-a---correspondances-avec-les-standards-covadis-ppr-n-et-t) ;
 * Des bouts de code (SQL) ou benchmark FME, élaborés lors de la conception du nouveau standard sont disponibles sur le [github du GT Risques](https://github.com/cnigfr/Geostandards-Risques/tree/main/ressources/traduction). Ils sont expérimentaux et nécessitent une adaptation pour être réutilisés.
 
-## Utilisation du validateur
-
-### Documentation du validateur
-
-Un documentation pour l'utilisation du validateur PPR mais aussi pour d'autres standards est accessible sur la page du validateur : https://demo-validator.ign.fr/doc/validateur-aide.pdf 
-
-### Messages du validateur
+## Erreurs du validateur
 
 Cette partie présente quelques erreurs ou avertissements classiques levées par le validateur et propose des clefs d'interprétation.
+
+Une documentation pour l'utilisation du validateur PPR mais aussi pour d'autres standards est accessible sur la page du validateur : https://demo-validator.ign.fr/doc/validateur-aide.pdf 
+
+### Messages relatifs au formatage des fichiers / tables
 
 #### Dataset must be in a compressed [.zip] file
 
@@ -170,11 +168,69 @@ Dans ce cas, là ce message sera aussi accompagné d'un autre (erreur ou avertis
 
 ![alt text](./images/error-file-missing-mandat.png)
 
+#### La table obligatoire 'xxx' est absente du du fichier
+
+![alt text](./images/error-multitable-missing-mandatory.png)
+
+Cette erreur intervient en validation GeoPackage et indique l'absence d'une table dont la présence est obligatoire dans la livraison.
+
+Pour corriger cette erreur :
+
+* soit la table est présente mais est mal nommée. Dans ce cas là cette table mal nommée devrait lever aussi un avertissement de ce type : "La table 'xxx' n'est pas prévue dans le modèle de validation."
+
+![alt text](./images/warn-multitable-unexpected.png)
+
+il vous suffit de la renommer conformément aux [nomenclatures définies dans le standard](../standard/Document.md#nomenclature-des-tables).
+
+* soit la table est effectivement absente et vous devez l'implémenter dans la livraison.
+
+NB : il existe un message (information) équivalent lorsqu'une table non obligatoire est absente de la livraison : "La table optionnelle 'xxx' est absente du fichier".
+
+![alt text](./images/info-multitable-missing-recommended.png)
+
+Ce message n'est pas bloquant. Il convient cependant de vérifier que cette absence est bien justifiée : notamment que la table n'est pas mal nommée par ailleurs.
+
+### Erreurs de nommage d'attribut
+
+#### L'attribut obligatoire 'xxx' n'est pas présent dans le fichier 'yyy.gpkg#zzz'
+
+![alt text](./images/error-table-missing-attribute.png)
+
+Ce message d'erreur bloquant indique que la table 'zzz' ne comporte pas un des attributs obligatoires ('xxx') spécifiés par le standard.
+
+* Soit c'est un oubli et vous devez rajouter cette colonne à la table.
+
+* Soit l'attribut existe et est nommé autrement. Dans ce cas, il doit y avoir un autre message (avertissement) du type : "L'attribut 'xxx' n'est pas prévu dans le standard." et il vous suffit de le renommer dans votre table.
+
+![alt text](./images/warn-table-unexpected-attribute.png)
+
+### Erreurs de remplissage d'attribut
+
+#### Une valeur vide n'est pas autorisée pour ce champ.
+
+![alt text](./images/error-attribute-unexpected-null.png)
+
+Ce message d'erreur est levé lorsqu'un attribut a valeur nulle interdite n'a pas été renseigné dans les données.
+
+Le nom de la table concernée es indiqué dans la colonne "Fichier/table" de l'erreur dans le rapport de validation, le nom de l'attribut concerné dans la colonne "Attribut" et le rang de l'objet dans la table dans la colonne "ID objet".
+
+Vous devez saisir une valeur pour l'objet.
+
 #### La valeur renseignée (xx) ne correspond pas à une valeur autorisée (yy,zz, ...)
 
-![alt text](image.png)
+![alt text](./images/error-attribute-unexpected-value.png)
 
 Ce message d'erreur est levé lorsqu'une valeur d'attribut ne correspond pas au domaine de valeurs spécifié dans le standard (valeur énumérée). Le nom de l'attribut correspondant est indiqué dans la colonne "Attribut" et l'identifiant de l'objet concerné dans la colonne "ID objet" (celui-ci correspond à son rang dans la table : la valeur du "fid" si on est en GeoPackage).
+
+#### La référence t1.xxx n'est pas validée. Le champ t2.xxx ne prend pas la valeur 'yyy'.
+
+![alt text](./images/error-attribute-reference-not-found.png)
+
+Cette erreur intervient lorsque la valeur ('yyy') d'un attribut de type clé étrangère (t1.xxx) n'a pas de valeur correspondante pour l'attribut correspondant dans la table vers laquelle il pointe (t2).
+
+Vous devez vérifier que toutes les valeurs d'attribut pour ce champ correspondent à une valeur présente dans la table t2 pour l'attribut correspondant.
+
+### Erreurs sur les géométries
 
 #### La géométrie de l'objet n'est pas topologiquement correcte. Un contour intérieur (trou) ou extérieur s'auto-intersecte ou intersecte un autre contour du même polygone (RING_SELF_INTERSECTION, SELF_INTERSECTION)
 
@@ -195,4 +251,24 @@ Et l'outil "Réparer les géométries" vous permet de corriger l'erreur.
 ![alt text](./images/qgis-reparer-geom.png)
 
 ![alt text](./images/geom-papillon-ok.png)
+
+#### La géométrie est trop petite. Aire d'un polygone xx m² < 25 m².
+
+![alt text](./images/error-attribute-geometry-min-size.png)
+
+Cette erreur est levée lorsque des objets surfaciques d'aire inférieure au seuil de rejet (25m2) sont identifiés. Ces géométries sont insignifiantes vis à vis de l'échelle d'application du standard PPR et l'objet correspondant doit donc être supprimé. Cf. image ci-dessous avec de tels petits polygones en superposition de l'orthophotographie à l'échelle 1:700.
+
+![alt text](./images/ortho-petit-polygone.png)
+
+Vous pouvez sélectionner les entités qui sont en dessous du seuil à partir de la table attributaire avec le sélecteur par expression :
+
+> $area < 25
+
+Cliquez sur sélectionner les entités
+
+![alt text](./images/qgis-select-area-minus25.png)
+
+Basculez en mode édition et sélectionnez "Supprimer les entités sélectionnées" (corbeille rouge).
+
+![alt text](./images/qgis-suppr-entite-select.png)
 
