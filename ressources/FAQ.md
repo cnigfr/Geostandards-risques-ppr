@@ -9,6 +9,10 @@ Cette page rassemble quelques indications pratiques relatives au standard et l'u
   * [Utilisation des gabarits dans QGiS](#utilisation-des-gabarits-dans-qgis)
 * [Conversion COVADIS PPR vers nouveau standard](#conversion-covadis-ppr-vers-nouveau-standard)
 * [Erreurs du validateur](#erreurs-du-validateur)
+  * [Messages relatifs au formatage des fichiers / tables](#messages-relatifs-au-formatage-des-fichiers--tables)
+  * [Erreurs de nommage d'attribut](#erreurs-de-nommage-dattribut)
+  * [Erreurs de remplissage d'attribut](#erreurs-de-remplissage-dattribut)
+  * [Erreurs sur les géométries](#erreurs-sur-les-géométries)
 
 ## Utilisation des gabarits GeoPackage
 
